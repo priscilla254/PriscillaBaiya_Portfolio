@@ -116,6 +116,14 @@
   }
 }
 
+/* Six steps: narrower cards so the flow stays on one row on desktop. */
+@media (min-width: 901px) {
+  .pipeline-flow--six .pipeline-flow__step {
+    flex-basis: 6.5rem;
+    min-width: 6rem;
+  }
+}
+
 /* Two-column editorial layout: running text left, callouts/figures right */
 .layout {
   display: grid;
