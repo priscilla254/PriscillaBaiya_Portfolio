@@ -6,7 +6,7 @@
     <title>RAG Construction Assistant — Priscilla Baiya</title>
     <meta
       name="description"
-      content="Case study: a cited Q&A assistant over UK building regulations and HSE site safety guidance. Hybrid retrieval, grounded generation, Recall@5 of 0.90 on a 20-question labelled eval."
+      content="Case study: a cited Q&A assistant over UK building regulations and HSE site safety guidance. Hybrid retrieval, grounded generation, Recall@5 of 0.925 and answers graded by a validated LLM judge."
     />
     <link rel="stylesheet" href="../../assets/css/style.css" />
     <link rel="stylesheet" href="../../assets/css/case-study.css" />
@@ -56,20 +56,20 @@
 
         <div class="glance">
           <div class="glance__item">
-            <strong>0.90</strong>
-            <span>Recall@5 on the shipped retrieval setup</span>
+            <strong>0.925</strong>
+            <span>Recall@5 on a 20-question labelled set</span>
           </div>
           <div class="glance__item">
-            <strong>18 / 20</strong>
-            <span>correct on a hand-labelled question set</span>
+            <strong>0</strong>
+            <span>answers contradicting their sources, per an LLM judge</span>
           </div>
           <div class="glance__item">
-            <strong>3 sources</strong>
-            <span>Approved Documents plus HSG141 and HSG150</span>
+            <strong>0.88</strong>
+            <span>faithfulness: cited claims fully backed by their passage</span>
           </div>
           <div class="glance__item">
-            <strong>Cited only</strong>
-            <span>answers restricted to retrieved passages.</span>
+            <strong>5 / 5</strong>
+            <span>out-of-scope questions declined, not guessed</span>
           </div>
         </div>
 
@@ -91,12 +91,17 @@
           <div class="pipeline-flow__arrow" aria-hidden="true">→</div>
           <div class="pipeline-flow__step">
             <strong>Hybrid retrieve</strong>
-            <span>Semantic search plus keyword/BM25</span>
+            <span>Semantic search plus keyword/BM25, widened to neighbouring paragraphs</span>
+          </div>
+          <div class="pipeline-flow__arrow" aria-hidden="true">→</div>
+          <div class="pipeline-flow__step">
+            <strong>Grounded answer</strong>
+            <span>Cited Q&amp;A from retrieved passages only</span>
           </div>
           <div class="pipeline-flow__arrow" aria-hidden="true">→</div>
           <div class="pipeline-flow__step pipeline-flow__step--accent">
-            <strong>Grounded answer</strong>
-            <span>Cited Q&amp;A from retrieved passages only</span>
+            <strong>LLM judge</strong>
+            <span>A second model grades every answer against expected facts and its sources</span>
           </div>
         </div>
 
@@ -164,7 +169,17 @@
               just to fill the quota. What worked was simpler: keep
               one combined ranking, but cap any single document at three of the
               five results, then backfill from deeper in the list if a document
-              runs out of good matches. That one change lifted recall to 0.90.
+              runs out of good matches. That one change lifted recall to 0.925.
+            </p>
+            <p>
+              Later, the LLM judge (below) showed that finding the right
+              section wasn't enough. The best-matching chunk often sat one
+              paragraph away from the one holding the actual figure: a
+              scaffold guard-rail question matched HSG150 paragraphs 150–151,
+              while the 950&nbsp;mm and 470&nbsp;mm rail heights were in
+              paragraph 149. So each retrieved chunk is now widened to its
+              neighbours within the same section, and overlapping windows are
+              merged into one cited passage.
             </p>
             <p>
               Generation is restricted to only the passages retrieved for that
@@ -187,7 +202,7 @@
                   <tr>
                     <th scope="col">Approach</th>
                     <th scope="col">Recall@5</th>
-                    <th scope="col">Correct (of 20)</th>
+                    <th scope="col">Every expected passage found (of 20)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -203,7 +218,7 @@
                   </tr>
                   <tr class="is-shipped">
                     <th scope="row">Combined ranking, capped at 3 per document (shipped)</th>
-                    <td>0.90</td>
+                    <td>0.925</td>
                     <td>18</td>
                   </tr>
                 </tbody>
@@ -214,10 +229,130 @@
               just not the precisely correct paragraph within it.
             </p>
 
+            <h2>Judging the answers, not just the search</h2>
+            <p>
+              Recall only says whether the right passage came back. It says
+              nothing about whether the answer used it. So I added an LLM
+              judge. Each of the 20 questions has a list of the facts a
+              correct answer must state (61 in all). A model from a different
+              family to the generator (Qwen, judging gpt-oss) checks each
+              fact twice: is it in the answer, and was it in the retrieved
+              passages? That splits every miss into a
+              <em>retrieval</em> failure or a <em>generation</em> failure. The
+              judge also grades each cited sentence against the passage it
+              cites, and checks that out-of-scope questions are declined.
+            </p>
+            <p>
+              A judge is only useful if it agrees with an expert. I checked
+              103 of its verdicts against independent labels, made by Claude
+              acting as a domain expert restricted to the three source
+              documents, and measured agreement with Cohen's kappa:
+            </p>
+            <div class="results-table-wrap">
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Judge check</th>
+                    <th scope="col">Agreement</th>
+                    <th scope="col">Kappa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Declined an out-of-scope question</th>
+                    <td>25 / 25</td>
+                    <td>1.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fact stated in the answer</th>
+                    <td>38 / 40</td>
+                    <td>0.90</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fact present in the passages</th>
+                    <td>38 / 40</td>
+                    <td>0.86</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Sentence supported by its citation</th>
+                    <td>29 / 38</td>
+                    <td>0.67</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              So facts and refusals can be trusted, while sentence grades are
+              softer. The judge also missed the worst error in the run. One
+              answer said generators in confined spaces need ventilation, but
+              HSG141 says not to use them in enclosed spaces at all, and the
+              labels flagged it as a contradiction. I treat the judge's scores
+              as upper bounds.
+            </p>
+            <p>
+              The first judge run changed my priorities. Of the facts the
+              assistant missed, 20 were never retrieved, even though recall
+              looked strong. That is what led to the neighbour-widening fix
+              above, which was then checked by the same judge:
+            </p>
+            <div class="results-table-wrap">
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Measure</th>
+                    <th scope="col">Before widening</th>
+                    <th scope="col">After (shipped)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Required facts stated</th>
+                    <td>38 / 61</td>
+                    <td>45 / 61</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Facts missed because never retrieved</th>
+                    <td>20</td>
+                    <td>7</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Faithfulness (cited claims fully supported)</th>
+                    <td>0.83</td>
+                    <td>0.88</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Answerable questions wrongly declined</th>
+                    <td>1</td>
+                    <td>0</td>
+                  </tr>
+                  <tr class="is-shipped">
+                    <th scope="row">Contradicted facts</th>
+                    <td>0</td>
+                    <td>0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Recall@5 didn't move (0.925 both ways), which is exactly why the
+              judge mattered: the gain was in what the generator could see,
+              which the retrieval metric was blind to. The baseline is now a
+              regression gate. A new run fails if facts stated drop below
+              45/61, if any fact is contradicted, or if a refusal is lost.
+            </p>
+            <p>
+              The judge also kept me honest about a prompt change. A stricter
+              prompt ("give every figure, answer every part, state
+              prohibitions plainly") raised complete answers from 10 to 13 of
+              18. But it lowered faithfulness from 0.88 to 0.85 and doubled the
+              uncited claims, so it isn't shipped yet.
+            </p>
+
             <h2>What I'd do next</h2>
             <ol>
-              <li>A reranking step or tighter paragraph-level matching to close the two remaining misses.</li>
-              <li>A query-rewriting step for ambiguous questions.</li>
+              <li>Rework the stricter prompt to keep its completeness gains without loosening citations. 9 of the 16 remaining misses are facts the model was given but left out.</li>
+              <li>Split two-topic questions into sub-queries before searching. Most of the remaining retrieval misses come from questions like "scaffold falls <em>and</em> stair guarding".</li>
+              <li>Measure the judge's run-to-run variance, grow the question set, and have a qualified person review a sample of its verdicts.</li>
             </ol>
 
             <h2>Links</h2>
@@ -235,7 +370,16 @@
           <aside class="layout__rail">
             <div class="rail-card">
               <p class="rail-card__label">Stack</p>
-              <p>Python · pdfplumber · sentence-transformers (BGE-small) · Chroma · BM25 · Groq · Streamlit · pytest</p>
+              <p>Python · pdfplumber · sentence-transformers (BGE-small) · Chroma · BM25 · Groq (gpt-oss-20b, Qwen judge) · Streamlit · pytest</p>
+            </div>
+
+            <div class="rail-card">
+              <p class="rail-card__label">Evaluation</p>
+              <p>
+                Two layers: recall@5 for search, and an LLM judge for answers.
+                The judge itself is validated against independent labels with
+                Cohen's kappa, and its baseline acts as a regression gate.
+              </p>
             </div>
 
             <div class="rail-card">
