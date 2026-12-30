@@ -1,0 +1,23 @@
+/* Blush and sage theme, matching the new homepage */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap");
+:root{--paper:#fff7f5;--card:#fffdfb;--ink:#3b2f33;--muted:#6b5a60;--line:#ecd5d9;--accent:#3f6049;--accent-soft:#e4ede1;--blush:#f9dfe3;--rose:#9c3f5a;--wide:67.5rem}
+a:hover{color:var(--rose)}
+.site-header{border-bottom:0}
+.wordmark{font-family:'Caveat',cursive;font-size:2rem;font-weight:700;color:var(--rose)}
+.nav a{color:var(--accent);font-weight:500}
+.eyebrow,.rail-card__label,.pager__label{font-family:'Caveat',cursive;font-weight:700;font-size:1.5rem;color:var(--rose);letter-spacing:0;text-transform:none}
+.article-header{background:var(--blush);border:2px solid var(--ink);border-radius:22px 18px 24px 16px;box-shadow:5px 6px 0 #c9d8c6;padding:2.25rem 2.5rem;margin-bottom:1rem}
+.article-header .lede,.article-header .meta{color:var(--ink)}
+.hero__cta{border-radius:30px;padding:.75rem 1.5rem;font-weight:700}
+.layout__main h2{font-family:'Source Serif 4',serif;font-size:2rem;line-height:1.2}
+.layout__main h2::after{content:"";display:block;width:9rem;height:12px;margin-top:.25rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='12' fill='none'%3E%3Cpath d='M3 8C22 2 32 11 50 6s34-4 50 1 30-3 41-1' stroke='%233f6049' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
+.glance,.pipeline-flow,.pipeline,.rail-card{background:var(--card);border:2px solid var(--ink);border-radius:22px 18px 24px 16px;box-shadow:5px 6px 0 #c9d8c6}
+.pipeline-flow__step{border-color:var(--ink);border-radius:14px 11px 15px 10px}
+.pipeline-flow__step--accent{background:var(--blush)}
+.pipeline-flow__step--accent strong,.glance__item strong{color:var(--rose)}
+.pipeline-flow__arrow{color:var(--rose)}
+.result-grid .stat{border:2px solid var(--ink);border-radius:18px}
+.results-table-wrap{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:.25rem .9rem}
+.pager{border-top:3px dashed var(--rose)}
+.site-footer{background:var(--paper)}
+.pager{border-top:0;padding-top:2.5rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 26C90 10 170 38 290 28S470 8 610 22S820 44 960 27S1130 14 1200 24' stroke='%233b2f33' stroke-width='2.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top/100% 32px no-repeat}

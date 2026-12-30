@@ -1,0 +1,18 @@
+body{margin:0}
+a{color:#3f6049}a:hover{color:#9c3f5a}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.card{background:#fffdfb;border:2px solid #3b2f33;border-radius:22px 18px 24px 16px;box-shadow:5px 6px 0 #c9d8c6;padding:26px;box-sizing:border-box}
+.hand{font-family:'Caveat',cursive;font-weight:700;color:#9c3f5a}
+h2{font-family:'Source Serif 4',serif;font-size:40px;margin:0 0 8px;line-height:1.15}
+h3{font-family:'Source Serif 4',serif;font-size:22px;margin:0 0 8px;line-height:1.25}
+p{margin:0}
+html{scroll-behavior:smooth}
+img{max-width:100%}
+.card-link{display:block;color:inherit;text-decoration:none;transition:transform .15s}
+.card-link:hover{color:inherit;transform:translateY(-3px)}
+.skip-link{position:absolute;left:16px;top:-60px;background:#3b2f33;color:#fff;padding:8px 14px;border-radius:8px}
+.skip-link:focus{top:12px;color:#fff}
+@media (max-width:640px){h1{font-size:48px!important}h2{font-size:30px}}
+
+body{overflow-x:hidden}
