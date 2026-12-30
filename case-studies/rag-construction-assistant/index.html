@@ -52,7 +52,7 @@
             href="https://priscilla-buildregs-assistant.streamlit.app/"
             target="_blank"
             rel="noopener noreferrer"
-          >Open the live app</a>
+          >Open the live app (may take a minute to wake)</a>
         </header>
 
         <div class="glance">
@@ -130,7 +130,7 @@
             </p>
             <p class="pipeline-note">
               Try the
-              <a href="https://priscilla-buildregs-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">live app</a>,
+              <a href="https://priscilla-buildregs-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">live app</a> (may take a minute to wake),
               or see implementation, eval set, and tests in
               <a href="https://github.com/priscilla254/RAG-Construction-Assistant" rel="noopener noreferrer">the repo</a>.
             </p>
@@ -208,12 +208,12 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Combined ranking, no cap</th>
+                    <th scope="row">Combined ranking, no cap*</th>
                     <td>0.80</td>
                     <td>16</td>
                   </tr>
                   <tr>
-                    <th scope="row">Fully independent per-document search</th>
+                    <th scope="row">Fully independent per-document search*</th>
                     <td>0.75</td>
                     <td>14</td>
                   </tr>
@@ -225,6 +225,10 @@
                 </tbody>
               </table>
             </div>
+            <p><small>
+              * Scored with an earlier evaluator and earlier expected sections, so
+              not directly comparable with the shipped 0.925.
+            </small></p>
             <p>
               The two remaining misses both retrieved the correct document,
               just not the precisely correct paragraph within it.
@@ -360,7 +364,7 @@
             <ul>
               <li>
                 <a href="https://priscilla-buildregs-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">Live app</a>
-                — Streamlit demo
+                — Streamlit demo (may take a minute to wake)
               </li>
               <li>
                 <a href="https://github.com/priscilla254/RAG-Construction-Assistant" rel="noopener noreferrer">Repository — pipeline, Streamlit app, eval, and tests</a>
